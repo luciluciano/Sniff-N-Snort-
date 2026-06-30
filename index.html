@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sniff - n - Snort — Networking & Cybersecurity Reference</title>
+<meta name="description" content="An interactive field manual for networking fundamentals and cybersecurity — OSI/TCP-IP models, IP addressing, the full port & protocol reference, and core attack/defense concepts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#08070d;
+    --bg-grad: radial-gradient(circle at 18% 0%, #160f26 0%, #08070d 45%), radial-gradient(circle at 90% 15%, #0c1a22 0%, transparent 50%);
+    --surface:#110e1c;
+    --surface-2:#171327;
+    --surface-3:#1d1830;
+    --border:#2a2342;
+    --border-soft:#1c1730;
+    --text:#ece9f7;
+    --text-muted:#9d93b8;
+    --text-faint:#6c6489;
+    --violet:#b34bff;
+    --violet-soft:#7c3aed;
+    --cyan:#00d9ff;
+    --magenta:#ff2e9a;
+    --critical:#ff2e63;
+    --high:#ff9f1c;
+    --medium:#ffd60a;
+    --low:#00e5a0;
+    --font-display:'Space Grotesk', sans-serif;
+    --font-body:'Inter', sans-serif;
+    --font-mono:'JetBrains Mono', monospace;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg-grad), var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    line-height:1.6;
+    min-height:100vh;
+  }
+  ::selection{background:var(--violet); color:#fff;}
+
+  a{color:var(--cyan); text-decoration:none;}
+
+  /* scrollbar */
+  ::-webkit-scrollbar{width:10px;}
+  ::-webkit-scrollbar-track{background:var(--bg);}
+  ::-webkit-scrollbar-thumb{background:var(--surface-3); border-radius:8px; border:2px solid var(--bg);}
+  ::-webkit-scrollbar-thumb:hover{background:var(--violet-soft);}
+
+  .noise{
+    position:fixed; inset:0; pointer-events:none; z-index:1; opacity:.035; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ============ LAYOUT ============ */
+  .shell{display:grid; grid-template-columns:280px 1fr; min-height:100vh;}
+
+  /* ---- Sidebar ---- */
+  .sidebar{
+    position:sticky; top:0; height:100vh; overflow-y:auto;
+    background:linear-gradient(180deg, #0c0a16 0%, #0a0813 100%);
+    border-right:1px solid var(--border-soft);
+    padding:28px 22px 40px;
+    z-index:5;
+  }
+  .brand-eyebrow{
+    font-family:var(--font-mono); font-size:11px; letter-spacing:.18em; color:var(--violet);
+    font-weight:600; display:flex; align-items:center; gap:8px; margin-bottom:6px;
+  }
+  .brand-eyebrow .dot{width:6px; height:6px; border-radius:50%; background:var(--magenta); box-shadow:0 0 8px var(--magenta); animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;} 50%{opacity:.35;}}
+  .brand-title{font-family:var(--font-display); font-size:24px; font-weight:700; line-height:1.15; margin-bottom:6px;}
+  .brand-title span{color:var(--cyan);}
+  .brand-sub{font-size:12.5px; color:var(--text-muted); margin-bottom:26px;}
+
+  .progress-wrap{margin-bottom:8px;}
+  .progress-label{font-family:var(--font-mono); font-size:10.5px; letter-spacing:.14em; color:var(--text-faint); margin-bottom:8px;}
+  .progress-track{height:3px; background:var(--surface-2); border-radius:3px; overflow:hidden; margin-bottom:6px;}
+  .progress-fill{height:100%; width:8%; background:linear-gradient(90deg, var(--violet), var(--cyan)); border-radius:3px; transition:width .4s ease;}
+  .progress-pct{font-family:var(--font-mono); font-size:12px; color:var(--cyan); font-weight:600;}
+
+  .navlist{list-style:none; margin-top:26px; display:flex; flex-direction:column; gap:2px;}
+  .navlist li a{
+    display:flex; align-items:center; gap:10px; padding:10px 10px; border-radius:8px;
+    color:var(--text-muted); font-size:13.5px; font-weight:500; border-left:2px solid transparent;
+    transition:.18s ease;
+  }
+  .navlist li a .idx{font-family:var(--font-mono); font-size:10.5px; color:var(--text-faint); width:18px;}
+  .navlist li a:hover{color:var(--text); background:var(--surface-2);}
+  .navlist li a.active{color:var(--cyan); background:var(--surface-2); border-left-color:var(--cyan);}
+  .navlist li a.active .idx{color:var(--cyan);}
+
+  .sidebar-foot{margin-top:30px; padding-top:18px; border-top:1px solid var(--border-soft); font-size:11.5px; color:var(--text-faint); font-family:var(--font-mono);}
+
+  /* ---- Main ---- */
+  main{position:relative; z-index:2;}
+
+  .hero{
+    padding:80px 64px 56px; border-bottom:1px solid var(--border-soft);
+    position:relative; overflow:hidden;
+  }
+  .hero::before{
+    content:""; position:absolute; top:-120px; right:-120px; width:480px; height:480px; border-radius:50%;
+    background:radial-gradient(circle, rgba(179,75,255,.18), transparent 70%); filter:blur(10px); pointer-events:none;
+  }
+  .hero::after{
+    content:""; position:absolute; bottom:-160px; left:30%; width:420px; height:420px; border-radius:50%;
+    background:radial-gradient(circle, rgba(0,217,255,.10), transparent 70%); filter:blur(10px); pointer-events:none;
+  }
+  .badge{
+    display:inline-flex; align-items:center; gap:8px; font-family:var(--font-mono); font-size:11.5px; letter-spacing:.1em;
+    color:var(--cyan); border:1px solid rgba(0,217,255,.35); background:rgba(0,217,255,.06);
+    padding:7px 14px; border-radius:30px; margin-bottom:26px;
+  }
+  .badge .dot{width:6px; height:6px; border-radius:50%; background:var(--cyan); box-shadow:0 0 8px var(--cyan);}
+
+  .hero h1{
+    font-family:var(--font-display); font-weight:700; font-size:clamp(36px, 5vw, 64px); line-height:1.04; letter-spacing:-.01em;
+    max-width:880px; margin-bottom:22px;
+  }
+  .hero h1 .grad{
+    background:linear-gradient(95deg, var(--violet) 10%, var(--magenta) 55%, var(--cyan) 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero p.lead{font-size:17px; color:var(--text-muted); max-width:640px; margin-bottom:34px;}
+
+  .stat-row{display:flex; flex-wrap:wrap; gap:14px; margin-bottom:8px;}
+  .stat-card{
+    display:flex; align-items:center; gap:12px; background:var(--surface); border:1px solid var(--border);
+    padding:14px 18px; border-radius:12px; min-width:180px;
+  }
+  .stat-card .ic{
+    width:36px; height:36px; border-radius:8px; display:flex; align-items:center; justify-content:center;
+    background:var(--surface-2); font-size:16px;
+  }
+  .stat-card .num{font-family:var(--font-display); font-weight:700; font-size:18px; line-height:1.1;}
+  .stat-card .lbl{font-size:11.5px; color:var(--text-faint);}
+
+  section{padding:64px; border-bottom:1px solid var(--border-soft); scroll-margin-top:20px;}
+  section:last-of-type{border-bottom:none;}
+
+  .sec-eyebrow{
+    font-family:var(--font-mono); font-size:11.5px; letter-spacing:.18em; color:var(--magenta);
+    display:flex; align-items:center; gap:10px; margin-bottom:14px;
+  }
+  .sec-eyebrow::before{content:""; width:22px; height:1px; background:var(--magenta);}
+  .sec-title{font-family:var(--font-display); font-size:clamp(26px,3vw,38px); font-weight:700; margin-bottom:14px;}
+  .sec-desc{color:var(--text-muted); max-width:680px; margin-bottom:42px; font-size:15.5px;}
+
+  /* ============ OSI LAYERS ============ */
+  .osi-list{display:flex; flex-direction:column; gap:10px; max-width:920px;}
+  .osi-layer{
+    background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; cursor:pointer;
+    transition:border-color .2s ease;
+  }
+  .osi-layer.open{border-color:var(--violet);}
+  .osi-head{display:flex; align-items:center; gap:18px; padding:18px 22px;}
+  .osi-num{
+    font-family:var(--font-mono); font-weight:700; font-size:13px; color:var(--bg);
+    background:var(--layer-color, var(--cyan)); width:34px; height:34px; border-radius:8px;
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .osi-name{font-family:var(--font-display); font-weight:600; font-size:16.5px; flex-shrink:0; width:170px;}
+  .osi-mnemonic{font-family:var(--font-mono); font-size:12px; color:var(--text-faint); flex:1;}
+  .osi-chevron{color:var(--text-faint); transition:transform .25s ease; flex-shrink:0;}
+  .osi-layer.open .osi-chevron{transform:rotate(180deg); color:var(--cyan);}
+  .osi-body{max-height:0; overflow:hidden; transition:max-height .3s ease;}
+  .osi-layer.open .osi-body{max-height:240px;}
+  .osi-body-inner{padding:0 22px 22px 74px; display:grid; grid-template-columns:1fr 1fr; gap:18px;}
+  .osi-body-inner .blk h4{font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-faint); margin-bottom:6px; font-family:var(--font-mono);}
+  .osi-body-inner .blk p, .osi-body-inner .blk span{font-size:13.5px; color:var(--text-muted);}
+  .chip-row{display:flex; flex-wrap:wrap; gap:6px;}
+  .chip{font-family:var(--font-mono); font-size:11px; background:var(--surface-2); border:1px solid var(--border); padding:3px 9px; border-radius:6px; color:var(--text);}
+
+  /* ============ TCP/IP MAP ============ */
+  .stack-compare{display:grid; grid-template-columns:1fr 1fr; gap:0; max-width:760px; border:1px solid var(--border); border-radius:14px; overflow:hidden;}
+  .stack-col{display:flex; flex-direction:column;}
+  .stack-col-head{font-family:var(--font-mono); font-size:11px; letter-spacing:.1em; color:var(--text-faint); text-align:center; padding:12px; background:var(--surface-2); border-bottom:1px solid var(--border);}
+  .stack-cell{padding:16px; text-align:center; font-size:13.5px; border-bottom:1px solid var(--border-soft); display:flex; align-items:center; justify-content:center;}
+  .stack-col:first-child .stack-cell{border-right:1px solid var(--border-soft); background:var(--surface);}
+  .stack-col:last-child .stack-cell{background:rgba(179,75,255,.05); font-weight:600;}
+  .stack-cell:last-child{border-bottom:none;}
+
+  /* ============ IP ADDRESSING ============ */
+  .ip-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:18px; margin-bottom:34px;}
+  .ip-card{background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:22px;}
+  .ip-card h3{font-family:var(--font-display); font-size:15px; margin-bottom:14px; display:flex; align-items:center; gap:8px;}
+  .ip-card table{width:100%; border-collapse:collapse; font-family:var(--font-mono); font-size:12.5px;}
+  .ip-card td{padding:6px 0; border-bottom:1px dashed var(--border-soft); color:var(--text-muted);}
+  .ip-card td:last-child{text-align:right; color:var(--text); font-weight:600;}
+
+  .callout{
+    border:1px solid rgba(255,46,99,.3); background:rgba(255,46,99,.06); border-radius:12px; padding:18px 20px;
+    display:flex; gap:14px; max-width:760px;
+  }
+  .callout .ic{font-size:18px;}
+  .callout b{color:var(--critical);}
+  .callout p{font-size:13.5px; color:var(--text-muted);}
+
+  /* ============ PORT CONSOLE ============ */
+  .console{
+    background:#0c0a17; border:1px solid var(--border); border-radius:16px; overflow:hidden;
+    box-shadow:0 30px 80px -30px rgba(179,75,255,.25);
+  }
+  .console-bar{display:flex; align-items:center; gap:8px; padding:13px 18px; background:var(--surface-2); border-bottom:1px solid var(--border);}
+  .console-bar .dotbtn{width:11px; height:11px; border-radius:50%;}
+  .console-bar .dotbtn:nth-child(1){background:#ff5f57;}
+  .console-bar .dotbtn:nth-child(2){background:#febc2e;}
+  .console-bar .dotbtn:nth-child(3){background:#28c840;}
+  .console-bar .title{margin-left:10px; font-family:var(--font-mono); font-size:12px; color:var(--text-faint);}
+  .console-inner{padding:22px;}
+  .console-prompt{font-family:var(--font-mono); font-size:13px; color:var(--low); margin-bottom:14px; display:flex; align-items:center; gap:8px;}
+  .console-prompt .blink{width:8px; height:14px; background:var(--low); display:inline-block; animation:blink 1s steps(2) infinite;}
+  @keyframes blink{50%{opacity:0;}}
+
+  .port-controls{display:flex; flex-wrap:wrap; gap:10px; margin-bottom:18px;}
+  #portSearch{
+    flex:1; min-width:220px; background:var(--bg); border:1px solid var(--border); color:var(--text);
+    font-family:var(--font-mono); font-size:13.5px; padding:11px 14px; border-radius:9px; outline:none;
+  }
+  #portSearch:focus{border-color:var(--cyan);}
+  .filter-btn{
+    font-family:var(--font-mono); font-size:11.5px; letter-spacing:.04em; padding:9px 14px; border-radius:9px;
+    border:1px solid var(--border); background:var(--bg); color:var(--text-muted); cursor:pointer; transition:.15s;
+  }
+  .filter-btn:hover{color:var(--text);}
+  .filter-btn.active{border-color:var(--violet); color:var(--violet); background:rgba(179,75,255,.08);}
+
+  .port-table-wrap{max-height:560px; overflow-y:auto; border-radius:10px; border:1px solid var(--border-soft);}
+  table.port-table{width:100%; border-collapse:collapse; font-size:13px;}
+  table.port-table thead th{
+    position:sticky; top:0; background:#100d1c; text-align:left; font-family:var(--font-mono); font-size:10.5px;
+    letter-spacing:.08em; color:var(--text-faint); padding:11px 14px; border-bottom:1px solid var(--border); z-index:1;
+  }
+  table.port-table tbody td{padding:11px 14px; border-bottom:1px solid var(--border-soft); vertical-align:top; color:var(--text-muted);}
+  table.port-table tbody tr:hover{background:rgba(179,75,255,.04);}
+  .port-num{font-family:var(--font-mono); font-weight:700; color:var(--text); font-size:13.5px;}
+  .proto-pill{font-family:var(--font-mono); font-size:10.5px; padding:2px 7px; border-radius:5px; border:1px solid var(--border); display:inline-block;}
+  .proto-tcp{color:var(--cyan); border-color:rgba(0,217,255,.35);}
+  .proto-udp{color:var(--magenta); border-color:rgba(255,46,154,.35);}
+  .proto-both{color:var(--violet); border-color:rgba(179,75,255,.35);}
+  .svc-name{color:var(--text); font-weight:600;}
+  .risk-pill{font-family:var(--font-mono); font-size:10.5px; padding:3px 9px; border-radius:20px; font-weight:600; display:inline-flex; align-items:center; gap:5px;}
+  .risk-pill::before{content:""; width:6px; height:6px; border-radius:50%;}
+  .risk-critical{color:var(--critical); background:rgba(255,46,99,.1);}
+  .risk-critical::before{background:var(--critical);}
+  .risk-high{color:var(--high); background:rgba(255,159,28,.1);}
+  .risk-high::before{background:var(--high);}
+  .risk-medium{color:var(--medium); background:rgba(255,214,10,.1);}
+  .risk-medium::before{background:var(--medium);}
+  .risk-low{color:var(--low); background:rgba(0,229,160,.1);}
+  .risk-low::before{background:var(--low);}
+  .no-results{padding:30px; text-align:center; color:var(--text-faint); font-family:var(--font-mono); font-size:13px;}
+  .result-count{font-family:var(--font-mono); font-size:11.5px; color:var(--text-faint); margin-top:12px;}
+
+  /* legend */
+  .legend{display:flex; flex-wrap:wrap; gap:18px; margin-top:18px;}
+  .legend-item{display:flex; align-items:center; gap:7px; font-size:12px; color:var(--text-muted); font-family:var(--font-mono);}
+  .legend-dot{width:8px; height:8px; border-radius:50%;}
+
+  /* ============ PROTOCOL CARDS ============ */
+  .proto-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:18px;}
+  .proto-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:22px;
+    transition:transform .2s ease, border-color .2s ease; position:relative; overflow:hidden;
+  }
+  .proto-card:hover{transform:translateY(-3px); border-color:var(--violet);}
+  .proto-card .top{display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px;}
+  .proto-card h3{font-family:var(--font-display); font-size:17px;}
+  .proto-card .portno{font-family:var(--font-mono); font-size:12px; background:var(--surface-2); border:1px solid var(--border); padding:4px 9px; border-radius:7px; color:var(--cyan);}
+  .proto-card p{font-size:13px; color:var(--text-muted); margin-bottom:12px;}
+  .proto-card .warn{font-size:12px; color:var(--high); display:flex; gap:7px; align-items:flex-start; border-top:1px dashed var(--border-soft); padding-top:12px;}
+
+  /* ============ ATTACK / DEFENSE ============ */
+  .triad{display:flex; justify-content:center; gap:20px; flex-wrap:wrap; margin-bottom:50px;}
+  .triad-card{
+    width:230px; padding:28px 22px; text-align:center; border-radius:16px; border:1px solid var(--border);
+    background:var(--surface); position:relative;
+  }
+  .triad-card .glyph{font-size:30px; margin-bottom:14px;}
+  .triad-card h4{font-family:var(--font-display); font-size:16px; margin-bottom:8px;}
+  .triad-card p{font-size:12.5px; color:var(--text-muted);}
+  .triad-card.c{border-color:rgba(0,217,255,.4);}
+  .triad-card.i{border-color:rgba(179,75,255,.4);}
+  .triad-card.a{border-color:rgba(255,46,154,.4);}
+
+  .attack-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:16px;}
+  .attack-card{background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px;}
+  .attack-card .tag{font-family:var(--font-mono); font-size:10.5px; color:var(--critical); letter-spacing:.08em; margin-bottom:10px; display:block;}
+  .attack-card h4{font-family:var(--font-display); font-size:15.5px; margin-bottom:8px;}
+  .attack-card p{font-size:13px; color:var(--text-muted); margin-bottom:10px;}
+  .attack-card .target{font-family:var(--font-mono); font-size:11px; color:var(--text-faint);}
+
+  /* ============ DEFENSE CHECKLIST ============ */
+  .checklist{display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:14px;}
+  .check-item{
+    display:flex; gap:14px; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px 18px;
+    align-items:flex-start;
+  }
+  .check-item .box{
+    width:22px; height:22px; border-radius:6px; border:1.5px solid var(--low); flex-shrink:0; margin-top:1px;
+    display:flex; align-items:center; justify-content:center; color:var(--low); font-size:13px; cursor:pointer;
+  }
+  .check-item span{font-size:13.5px; color:var(--text-muted);}
+  .check-item.done span{color:var(--text-faint); text-decoration:line-through;}
+  .check-item.done .box{background:var(--low); color:var(--bg);}
+
+  /* ============ CHEAT GRID ============ */
+  .cheat-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px;}
+  .cheat-tile{
+    background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:14px; text-align:center;
+  }
+  .cheat-tile .p{font-family:var(--font-mono); font-weight:700; font-size:18px; color:var(--cyan);}
+  .cheat-tile .s{font-size:11.5px; color:var(--text-muted); margin-top:3px;}
+
+  footer{padding:48px 64px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:24px; align-items:center;}
+  footer .left{font-family:var(--font-mono); font-size:12px; color:var(--text-faint);}
+  footer .links{display:flex; gap:22px; font-family:var(--font-mono); font-size:12px;}
+
+  @media (max-width: 980px){
+    .shell{grid-template-columns:1fr;}
+    .sidebar{position:relative; height:auto;}
+    .hero, section{padding:40px 24px;}
+    .stack-compare{grid-template-columns:1fr;}
+    footer{padding:32px 24px;}
+  }
+</style>
+</head>
+<body>
+<div class="noise"></div>
+
+<div class="shell">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar">
+    <div class="brand-eyebrow"><span class="dot"></span>SNIFF-N-SNORT</div>
+    <div class="brand-title">Ports & <span>Protocols</span></div>
+    <div class="brand-sub">Networking fundamentals for cyber defenders</div>
+
+    <div class="progress-wrap">
+      <div class="progress-label">SCROLL PROGRESS</div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-pct" id="progressPct">0%</div>
+    </div>
+
+    <ul class="navlist" id="navlist">
+      <li><a href="#osi" class="idxlink"><span class="idx">01</span>OSI Model</a></li>
+      <li><a href="#tcpip" class="idxlink"><span class="idx">02</span>TCP/IP Stack</a></li>
+      <li><a href="#addressing" class="idxlink"><span class="idx">03</span>IP Addressing</a></li>
+      <li><a href="#ports" class="idxlink"><span class="idx">04</span>Port Recon Console</a></li>
+      <li><a href="#protocols" class="idxlink"><span class="idx">05</span>Protocol Deep-Dive</a></li>
+      <li><a href="#triad" class="idxlink"><span class="idx">06</span>CIA Triad</a></li>
+      <li><a href="#attacks" class="idxlink"><span class="idx">07</span>Common Attacks</a></li>
+      <li><a href="#defense" class="idxlink"><span class="idx">08</span>Blue Team Checklist</a></li>
+      <li><a href="#cheatsheet" class="idxlink"><span class="idx">09</span>Quick Cheat Grid</a></li>
+    </ul>
+
+    <div class="sidebar-foot">
+      Built for students &amp; instructors<br> 
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main>
+
+    <!-- HERO -->
+    <div class="hero">
+      <div class="badge"><span class="dot"></span>OPEN-SOURCE REFERENCE · NETWORKING + CYBERSECURITY</div>
+      <h1>The Network &amp;<br><span class="grad">Cybersecurity</span> Field Manual</h1>
+      <p class="lead">A living cheat sheet for the ports, protocols, and attack surfaces that hold the internet together — built for students who want to actually understand the stack, not just memorize it.</p>
+
+      <div class="stat-row">
+        <div class="stat-card"><div class="ic">🔌</div><div><div class="num">45+</div><div class="lbl">Ports indexed</div></div></div>
+        <div class="stat-card"><div class="ic">🧱</div><div><div class="num">7</div><div class="lbl">OSI layers</div></div></div>
+        <div class="stat-card"><div class="ic">🛰️</div><div><div class="num">12</div><div class="lbl">Protocols explained</div></div></div>
+        <div class="stat-card"><div class="ic">⚠️</div><div><div class="num">8</div><div class="lbl">Real-world attack types</div></div></div>
+      </div>
+    </div>
+
+    <!-- ============ 01 OSI MODEL ============ -->
+    <section id="osi">
+      <div class="sec-eyebrow">01 · FOUNDATIONS</div>
+      <h2 class="sec-title">The OSI Model, layer by layer</h2>
+      <p class="sec-desc">Every packet capture, every exploit, every "is it a router or firewall problem" debate traces back to one of these seven layers. Click a layer to expand it.</p>
+
+      <div class="osi-list" id="osiList"></div>
+    </section>
+
+    <!-- ============ 02 TCP/IP ============ -->
+    <section id="tcpip">
+      <div class="sec-eyebrow">02 · FOUNDATIONS</div>
+      <h2 class="sec-title">OSI vs. the TCP/IP model</h2>
+      <p class="sec-desc">The internet doesn't actually run on OSI — it runs on the leaner, 4-layer TCP/IP model. Here's how the academic 7-layer model collapses into what's really implemented.</p>
+
+      <div class="stack-compare">
+        <div class="stack-col">
+          <div class="stack-col-head">OSI (7 LAYERS)</div>
+          <div class="stack-cell">7 · Application</div>
+          <div class="stack-cell">6 · Presentation</div>
+          <div class="stack-cell">5 · Session</div>
+          <div class="stack-cell">4 · Transport</div>
+          <div class="stack-cell">3 · Network</div>
+          <div class="stack-cell">2 · Data Link</div>
+          <div class="stack-cell">1 · Physical</div>
+        </div>
+        <div class="stack-col">
+          <div class="stack-col-head">TCP/IP (4 LAYERS)</div>
+          <div class="stack-cell" style="grid-row:span 3;">Application</div>
+          <div class="stack-cell">Transport</div>
+          <div class="stack-cell">Internet</div>
+          <div class="stack-cell" style="grid-row:span 2;">Network Access</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 03 IP ADDRESSING ============ -->
+    <section id="addressing">
+      <div class="sec-eyebrow">03 · FOUNDATIONS</div>
+      <h2 class="sec-title">IP addressing cheat sheet</h2>
+      <p class="sec-desc">The numbers every analyst should be able to read instantly — private ranges, CIDR shorthand, and the special addresses that show up in every packet capture.</p>
+
+      <div class="ip-grid">
+        <div class="ip-card">
+          <h3>🔒 Private IPv4 Ranges (RFC 1918)</h3>
+          <table>
+            <tr><td>Class A</td><td>10.0.0.0 – 10.255.255.255</td></tr>
+            <tr><td>Class B</td><td>172.16.0.0 – 172.31.255.255</td></tr>
+            <tr><td>Class C</td><td>192.168.0.0 – 192.168.255.255</td></tr>
+            <tr><td>Link-local</td><td>169.254.0.0/16</td></tr>
+            <tr><td>Loopback</td><td>127.0.0.0/8</td></tr>
+          </table>
+        </div>
+        <div class="ip-card">
+          <h3>📐 CIDR Quick Reference</h3>
+          <table>
+            <tr><td>/32</td><td>1 host</td></tr>
+            <tr><td>/30</td><td>4 addresses, 2 usable</td></tr>
+            <tr><td>/29</td><td>8 addresses, 6 usable</td></tr>
+            <tr><td>/24</td><td>256 addresses, 254 usable</td></tr>
+            <tr><td>/16</td><td>65,536 addresses</td></tr>
+            <tr><td>/8</td><td>16.7M addresses</td></tr>
+          </table>
+        </div>
+        <div class="ip-card">
+          <h3>🌐 IPv6 Essentials</h3>
+          <table>
+            <tr><td>Length</td><td>128-bit</td></tr>
+            <tr><td>Loopback</td><td>::1</td></tr>
+            <tr><td>Link-local</td><td>fe80::/10</td></tr>
+            <tr><td>Unique local</td><td>fc00::/7</td></tr>
+            <tr><td>Global unicast</td><td>2000::/3</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="callout">
+        <div class="ic">🚩</div>
+        <p><b>Exam &amp; SOC tip:</b> if you see traffic sourced from a private RFC&nbsp;1918 address hitting the public internet without NAT, or a public address inside an internal VLAN, that's a misconfiguration or spoofing attempt worth flagging immediately.</p>
+      </div>
+    </section>
+
+    <!-- ============ 04 PORT CONSOLE ============ -->
+    <section id="ports">
+      <div class="sec-eyebrow">04 · THE CORE REFERENCE</div>
+      <h2 class="sec-title">Port Recon Console</h2>
+      <p class="sec-desc">Search by port number, service name, or keyword. Every entry includes the protocol, what it's for, and the risk level it represents when left exposed — exactly what you check during a port scan triage.</p>
+
+      <div class="console">
+        <div class="console-bar">
+          <span class="dotbtn"></span><span class="dotbtn"></span><span class="dotbtn"></span>
+          <span class="title">student@sniffnsnort-lab: ~/port-reference</span>
+        </div>
+        <div class="console-inner">
+          <div class="console-prompt">$ lookup --port-database <span class="blink"></span></div>
+
+          <div class="port-controls">
+            <input type="text" id="portSearch" placeholder="Search a port number, service, or keyword (e.g. 443, ssh, database)...">
+            <button class="filter-btn active" data-risk="all">ALL</button>
+            <button class="filter-btn" data-risk="critical">CRITICAL</button>
+            <button class="filter-btn" data-risk="high">HIGH</button>
+            <button class="filter-btn" data-risk="medium">MEDIUM</button>
+            <button class="filter-btn" data-risk="low">LOW</button>
+          </div>
+
+          <div class="port-table-wrap">
+            <table class="port-table">
+              <thead>
+                <tr><th>Port</th><th>Proto</th><th>Service</th><th>Purpose</th><th>Risk</th></tr>
+              </thead>
+              <tbody id="portTableBody"></tbody>
+            </table>
+          </div>
+          <div class="result-count" id="resultCount"></div>
+
+          <div class="legend">
+            <div class="legend-item"><span class="legend-dot" style="background:var(--critical)"></span>Critical — cleartext or unauthenticated by default</div>
+            <div class="legend-item"><span class="legend-dot" style="background:var(--high)"></span>High — frequent breach/ransomware vector</div>
+            <div class="legend-item"><span class="legend-dot" style="background:var(--medium)"></span>Medium — common recon/abuse target</div>
+            <div class="legend-item"><span class="legend-dot" style="background:var(--low)"></span>Low — safe when patched &amp; configured</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 05 PROTOCOL DEEP DIVE ============ -->
+    <section id="protocols">
+      <div class="sec-eyebrow">05 · DEEP DIVE</div>
+      <h2 class="sec-title">Protocols every defender should know cold</h2>
+      <p class="sec-desc">Port numbers tell you what's listening. These cards tell you why it matters — and what to lock down first.</p>
+
+      <div class="proto-grid" id="protoGrid"></div>
+    </section>
+
+    <!-- ============ 06 CIA TRIAD ============ -->
+    <section id="triad">
+      <div class="sec-eyebrow">06 · CORE PRINCIPLES</div>
+      <h2 class="sec-title">The CIA Triad</h2>
+      <p class="sec-desc">Every control, every policy, every incident response decision maps back to protecting one (or more) of these three properties.</p>
+
+      <div class="triad">
+        <div class="triad-card c">
+          <div class="glyph">🔐</div>
+          <h4>Confidentiality</h4>
+          <p>Only authorized parties can read the data. Broken by sniffing, weak encryption, and credential leaks.</p>
+        </div>
+        <div class="triad-card i">
+          <div class="glyph">🧬</div>
+          <h4>Integrity</h4>
+          <p>Data isn't altered in transit or at rest without detection. Broken by MITM attacks and tampering.</p>
+        </div>
+        <div class="triad-card a">
+          <div class="glyph">⚡</div>
+          <h4>Availability</h4>
+          <p>Systems stay up for legitimate users. Broken by DoS/DDoS, ransomware, and resource exhaustion.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 07 COMMON ATTACKS ============ -->
+    <section id="attacks">
+      <div class="sec-eyebrow">07 · THREAT MODEL</div>
+      <h2 class="sec-title">Attacks that ride on these ports every day</h2>
+      <p class="sec-desc">Knowing the protocol is half the job. Knowing how it gets abused is the other half.</p>
+
+      <div class="attack-grid" id="attackGrid"></div>
+    </section>
+
+    <!-- ============ 08 DEFENSE CHECKLIST ============ -->
+    <section id="defense">
+      <div class="sec-eyebrow">08 · BLUE TEAM</div>
+      <h2 class="sec-title">Hardening checklist</h2>
+      <p class="sec-desc">The first pass every lab exercise (and every real network) should pass before it's called "secure." Click an item to check it off.</p>
+
+      <div class="checklist" id="checklist"></div>
+    </section>
+
+    <!-- ============ 09 CHEAT GRID ============ -->
+    <section id="cheatsheet">
+      <div class="sec-eyebrow">09 · PRINT &amp; PIN</div>
+      <h2 class="sec-title">The 20 ports you must memorize</h2>
+      <p class="sec-desc">If you remember nothing else from this page, remember this grid. It covers 90% of what shows up in interviews, CTFs, and real triage work.</p>
+
+      <div class="cheat-grid" id="cheatGrid"></div>
+    </section>
+
+    <footer>
+      <div class="left">© <span id="year"></span> Sniff N Snort — built by Devadath C.</div>
+      <div class="links">
+        <a href="#osi">Back to top ↑</a>
+        <a href="https://github.com/luciluciano" target="_blank" rel="noopener">View on GitHub</a>
+      </div>
+    </footer>
+
+  </main>
+</div>
+
+<script>
+document.getElementById('year').textContent = new Date().getFullYear();
+
+/* ============ SCROLL PROGRESS + ACTIVE NAV ============ */
+const progressFill = document.getElementById('progressFill');
+const progressPct = document.getElementById('progressPct');
+const navLinks = document.querySelectorAll('.idxlink');
+const sectionEls = [...navLinks].map(l => document.querySelector(l.getAttribute('href')));
+
+function onScroll(){
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = docHeight > 0 ? Math.min(100, Math.round((scrollTop/docHeight)*100)) : 0;
+  progressFill.style.width = pct + '%';
+  progressPct.textContent = pct + '%';
+
+  let activeIdx = 0;
+  sectionEls.forEach((el,i) => {
+    if(el && el.getBoundingClientRect().top <= 140) activeIdx = i;
+  });
+  navLinks.forEach((l,i)=> l.classList.toggle('active', i===activeIdx));
+}
+window.addEventListener('scroll', onScroll);
+onScroll();
+
+/* ============ OSI DATA ============ */
+const osiData = [
+  {n:7, name:"Application", color:"#00d9ff", mnemonic:"\"All\" — where users & apps live", func:"Provides network services directly to end-user applications: browsers, email clients, file transfers.", protocols:["HTTP/S","FTP","DNS","SMTP","SSH"], attack:"Phishing, SQL injection, malicious file uploads"},
+  {n:6, name:"Presentation", color:"#7c3aed", mnemonic:"\"People\" — translates & encrypts", func:"Formats, encrypts, and compresses data so the Application layer can read it correctly.", protocols:["TLS/SSL","JPEG","ASCII","MPEG"], attack:"SSL stripping, weak cipher downgrade attacks"},
+  {n:5, name:"Session", color:"#b34bff", mnemonic:"\"Seem\" — opens & manages sessions", func:"Establishes, manages, and terminates connections (sessions) between two devices.", protocols:["NetBIOS","RPC","PPTP"], attack:"Session hijacking, token replay"},
+  {n:4, name:"Transport", color:"#ff2e9a", mnemonic:"\"To\" — reliable delivery", func:"Handles end-to-end delivery, segmentation, flow control, and error recovery between hosts.", protocols:["TCP","UDP"], attack:"SYN flood, port scanning, session reset attacks"},
+  {n:3, name:"Network", color:"#ff9f1c", mnemonic:"\"Need\" — routing & addressing", func:"Handles logical addressing (IP) and routes packets across multiple networks.", protocols:["IP","ICMP","IPSec","OSPF"], attack:"IP spoofing, route poisoning, ICMP flood"},
+  {n:2, name:"Data Link", color:"#ffd60a", mnemonic:"\"Data\" — node-to-node delivery", func:"Moves frames between directly connected nodes using MAC addresses; handles error detection.", protocols:["Ethernet","ARP","PPP","Wi-Fi (802.11)"], attack:"ARP spoofing, MAC flooding, VLAN hopping"},
+  {n:1, name:"Physical", color:"#00e5a0", mnemonic:"\"Please\" — bits on the wire", func:"The actual transmission of raw bits over cables, radio waves, or fiber.", protocols:["Ethernet cabling","Fiber","Wi-Fi radio","Bluetooth"], attack:"Wiretapping, cable tampering, jamming"},
+];
+
+const osiList = document.getElementById('osiList');
+osiData.forEach((l,i) => {
+  const div = document.createElement('div');
+  div.className = 'osi-layer';
+  div.style.setProperty('--layer-color', l.color);
+  div.innerHTML = `
+    <div class="osi-head">
+      <div class="osi-num">${l.n}</div>
+      <div class="osi-name">${l.name}</div>
+      <div class="osi-mnemonic">${l.mnemonic}</div>
+      <div class="osi-chevron">▾</div>
+    </div>
+    <div class="osi-body">
+      <div class="osi-body-inner">
+        <div class="blk"><h4>Function</h4><p>${l.func}</p></div>
+        <div class="blk">
+          <h4>Protocols</h4>
+          <div class="chip-row">${l.protocols.map(p=>`<span class="chip">${p}</span>`).join('')}</div>
+          <h4 style="margin-top:10px;">Common attack</h4>
+          <span>${l.attack}</span>
+        </div>
+      </div>
+    </div>`;
+  div.querySelector('.osi-head').addEventListener('click', () => {
+    const wasOpen = div.classList.contains('open');
+    document.querySelectorAll('.osi-layer.open').forEach(o=>o.classList.remove('open'));
+    if(!wasOpen) div.classList.add('open');
+  });
+  osiList.appendChild(div);
+});
+osiList.children[0].classList.add('open');
+
+/* ============ PORT DATABASE ============ */
+const portData = [
+  {port:20, proto:"TCP", svc:"FTP (Data)", desc:"File Transfer Protocol — data channel for active-mode transfers.", risk:"high"},
+  {port:21, proto:"TCP", svc:"FTP (Control)", desc:"FTP command channel. Sends credentials in cleartext by default.", risk:"critical"},
+  {port:22, proto:"TCP", svc:"SSH", desc:"Secure Shell — encrypted remote login, tunneling, and SCP/SFTP file transfer.", risk:"low"},
+  {port:23, proto:"TCP", svc:"Telnet", desc:"Unencrypted remote terminal access. Credentials and traffic sent in plaintext.", risk:"critical"},
+  {port:25, proto:"TCP", svc:"SMTP", desc:"Simple Mail Transfer Protocol — sends email between mail servers.", risk:"medium"},
+  {port:53, proto:"TCP/UDP", svc:"DNS", desc:"Resolves domain names to IP addresses. UDP for queries, TCP for zone transfers.", risk:"medium"},
+  {port:67, proto:"UDP", svc:"DHCP (Server)", desc:"Dynamically assigns IP addresses, gateways, and DNS to clients.", risk:"medium"},
+  {port:68, proto:"UDP", svc:"DHCP (Client)", desc:"Client-side port for receiving DHCP lease offers.", risk:"medium"},
+  {port:69, proto:"UDP", svc:"TFTP", desc:"Trivial File Transfer Protocol — no authentication, used for booting devices/firmware.", risk:"critical"},
+  {port:80, proto:"TCP", svc:"HTTP", desc:"Unencrypted web traffic. All requests/responses readable in transit.", risk:"medium"},
+  {port:110, proto:"TCP", svc:"POP3", desc:"Retrieves email from a mail server, downloading and typically deleting it.", risk:"high"},
+  {port:111, proto:"TCP/UDP", svc:"RPCbind", desc:"Maps RPC program numbers to ports; historically abused for enumeration.", risk:"high"},
+  {port:119, proto:"TCP", svc:"NNTP", desc:"Network News Transfer Protocol for Usenet newsgroups.", risk:"low"},
+  {port:123, proto:"UDP", svc:"NTP", desc:"Network Time Protocol — clock sync; abused for DDoS amplification.", risk:"medium"},
+  {port:135, proto:"TCP", svc:"MS RPC", desc:"Windows RPC endpoint mapper — frequent target for worms (e.g. Blaster).", risk:"high"},
+  {port:137, proto:"TCP/UDP", svc:"NetBIOS Name", desc:"NetBIOS name resolution service on legacy Windows networks.", risk:"high"},
+  {port:139, proto:"TCP", svc:"NetBIOS Session", desc:"Session service used for SMB over NetBIOS; legacy file sharing.", risk:"high"},
+  {port:143, proto:"TCP", svc:"IMAP", desc:"Retrieves email while keeping it synced on the server.", risk:"high"},
+  {port:161, proto:"UDP", svc:"SNMP", desc:"Network device monitoring. Default 'public'/'private' community strings are a classic weakness.", risk:"high"},
+  {port:162, proto:"UDP", svc:"SNMP Trap", desc:"Receives unsolicited SNMP alert messages from monitored devices.", risk:"medium"},
+  {port:179, proto:"TCP", svc:"BGP", desc:"Border Gateway Protocol — routes traffic between autonomous systems on the internet.", risk:"medium"},
+  {port:389, proto:"TCP", svc:"LDAP", desc:"Directory access protocol for Active Directory and other directory services.", risk:"high"},
+  {port:443, proto:"TCP", svc:"HTTPS", desc:"Encrypted web traffic over TLS. The standard for secure browsing.", risk:"low"},
+  {port:445, proto:"TCP", svc:"SMB", desc:"Windows file/printer sharing. Vector for EternalBlue / WannaCry / NotPetya.", risk:"critical"},
+  {port:465, proto:"TCP", svc:"SMTPS", desc:"SMTP secured with implicit TLS for sending mail.", risk:"low"},
+  {port:514, proto:"UDP", svc:"Syslog", desc:"Sends log messages to a centralized logging server, often unencrypted.", risk:"high"},
+  {port:587, proto:"TCP", svc:"SMTP (Submission)", desc:"Authenticated mail submission port, usually wrapped in STARTTLS.", risk:"low"},
+  {port:636, proto:"TCP", svc:"LDAPS", desc:"LDAP over TLS — encrypted directory queries.", risk:"low"},
+  {port:989, proto:"TCP", svc:"FTPS (Data)", desc:"FTP data channel secured with implicit TLS.", risk:"low"},
+  {port:990, proto:"TCP", svc:"FTPS (Control)", desc:"FTP control channel secured with implicit TLS.", risk:"low"},
+  {port:993, proto:"TCP", svc:"IMAPS", desc:"IMAP encrypted with TLS.", risk:"low"},
+  {port:995, proto:"TCP", svc:"POP3S", desc:"POP3 encrypted with TLS.", risk:"low"},
+  {port:1433, proto:"TCP", svc:"MS SQL Server", desc:"Microsoft SQL Server database listener. Frequent brute-force target.", risk:"high"},
+  {port:1521, proto:"TCP", svc:"Oracle DB", desc:"Oracle database default listener port.", risk:"high"},
+  {port:1723, proto:"TCP", svc:"PPTP", desc:"Legacy VPN protocol with known cryptographic weaknesses.", risk:"critical"},
+  {port:1900, proto:"UDP", svc:"SSDP / UPnP", desc:"Device discovery protocol; widely abused for DDoS reflection attacks.", risk:"high"},
+  {port:2049, proto:"TCP/UDP", svc:"NFS", desc:"Network File System for Unix/Linux file sharing.", risk:"high"},
+  {port:2375, proto:"TCP", svc:"Docker (unencrypted)", desc:"Unauthenticated Docker API — full host compromise if exposed.", risk:"critical"},
+  {port:2376, proto:"TCP", svc:"Docker (TLS)", desc:"Docker remote API secured with TLS client certificates.", risk:"medium"},
+  {port:3128, proto:"TCP", svc:"Squid Proxy", desc:"Common HTTP proxy/caching server port.", risk:"medium"},
+  {port:3306, proto:"TCP", svc:"MySQL", desc:"MySQL/MariaDB database listener.", risk:"high"},
+  {port:3389, proto:"TCP", svc:"RDP", desc:"Windows Remote Desktop. One of the top ransomware entry points when exposed.", risk:"critical"},
+  {port:5060, proto:"TCP/UDP", svc:"SIP", desc:"Session Initiation Protocol — VoIP call signaling, unencrypted.", risk:"medium"},
+  {port:5061, proto:"TCP", svc:"SIP-TLS", desc:"SIP signaling secured with TLS.", risk:"low"},
+  {port:5432, proto:"TCP", svc:"PostgreSQL", desc:"PostgreSQL database listener.", risk:"high"},
+  {port:5900, proto:"TCP", svc:"VNC", desc:"Remote desktop sharing; many deployments use weak or no authentication.", risk:"critical"},
+  {port:5985, proto:"TCP", svc:"WinRM (HTTP)", desc:"Windows Remote Management — used heavily in lateral movement post-compromise.", risk:"high"},
+  {port:5986, proto:"TCP", svc:"WinRM (HTTPS)", desc:"WinRM secured with TLS.", risk:"medium"},
+  {port:6379, proto:"TCP", svc:"Redis", desc:"In-memory data store. Notorious for being left exposed with no auth.", risk:"critical"},
+  {port:8080, proto:"TCP", svc:"HTTP-Alt", desc:"Common alternate web/proxy port, often used by dev servers and admin panels.", risk:"medium"},
+  {port:8443, proto:"TCP", svc:"HTTPS-Alt", desc:"Alternate encrypted web port, common for admin consoles.", risk:"low"},
+  {port:9200, proto:"TCP", svc:"Elasticsearch", desc:"Search/analytics engine REST API. Frequently exposed with zero authentication.", risk:"critical"},
+  {port:11211, proto:"TCP/UDP", svc:"Memcached", desc:"In-memory caching system; abused for massive DDoS amplification.", risk:"critical"},
+  {port:27017, proto:"TCP", svc:"MongoDB", desc:"MongoDB database listener — repeatedly the source of major data leaks when unauthenticated.", risk:"critical"},
+];
+
+const portTableBody = document.getElementById('portTableBody');
+const portSearch = document.getElementById('portSearch');
+const filterBtns = document.querySelectorAll('.filter-btn');
+const resultCount = document.getElementById('resultCount');
+let activeRisk = 'all';
+
+function protoPillClass(proto){
+  if(proto.includes('/')) return 'proto-both';
+  if(proto === 'TCP') return 'proto-tcp';
+  return 'proto-udp';
+}
+
+function renderPorts(){
+  const q = portSearch.value.trim().toLowerCase();
+  const filtered = portData.filter(p => {
+    const matchesQuery = !q || String(p.port).includes(q) || p.svc.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) || p.proto.toLowerCase().includes(q);
+    const matchesRisk = activeRisk === 'all' || p.risk === activeRisk;
+    return matchesQuery && matchesRisk;
+  }).sort((a,b)=>a.port-b.port);
+
+  portTableBody.innerHTML = filtered.length ? filtered.map(p => `
+    <tr>
+      <td class="port-num">${p.port}</td>
+      <td><span class="proto-pill ${protoPillClass(p.proto)}">${p.proto}</span></td>
+      <td class="svc-name">${p.svc}</td>
+      <td>${p.desc}</td>
+      <td><span class="risk-pill risk-${p.risk}">${p.risk}</span></td>
+    </tr>
+  `).join('') : `<tr><td colspan="5"><div class="no-results">$ no matches — try a different port, service, or keyword</div></td></tr>`;
+
+  resultCount.textContent = `${filtered.length} of ${portData.length} entries shown`;
+}
+
+portSearch.addEventListener('input', renderPorts);
+filterBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    filterBtns.forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    activeRisk = btn.dataset.risk;
+    renderPorts();
+  });
+});
+renderPorts();
+
+/* ============ PROTOCOL CARDS ============ */
+const protoCards = [
+  {name:"HTTP / HTTPS", port:"80 / 443", desc:"The backbone of the web. HTTPS wraps HTTP in TLS so requests, cookies, and credentials can't be read or modified in transit.", warn:"Mixed content or expired certs silently downgrade users back to HTTP."},
+  {name:"DNS", port:"53", desc:"Translates human-readable names into IP addresses. Nearly every attack chain starts with a DNS lookup.", warn:"Open resolvers and missing DNSSEC enable cache poisoning & amplification DDoS."},
+  {name:"SSH", port:"22", desc:"Encrypted remote administration, tunneling, and file transfer (SFTP/SCP) using public-key or password auth.", warn:"Password-only auth + internet exposure = a 24/7 brute-force target."},
+  {name:"FTP / SFTP", port:"21 / 22", desc:"Classic FTP transfers files in cleartext. SFTP rides over SSH and encrypts everything.", warn:"Plain FTP should be considered deprecated for anything beyond a closed lab."},
+  {name:"DHCP", port:"67 / 68", desc:"Automatically assigns IP addresses, subnet masks, gateways, and DNS servers to new devices on the network.", warn:"Rogue DHCP servers can silently redirect all client traffic through an attacker."},
+  {name:"SMTP / IMAP / POP3", port:"25 / 143 / 110", desc:"The trio behind email delivery and retrieval. Use the *S variants (465/993/995) whenever possible.", warn:"Legacy mail ports are a goldmine for credential harvesting if TLS isn't enforced."},
+  {name:"RDP", port:"3389", desc:"Microsoft's protocol for full graphical remote desktop access to Windows machines.", warn:"One of the most scanned & exploited ports on the internet — never expose directly; use a VPN."},
+  {name:"SMB", port:"445", desc:"Windows file and printer sharing protocol, also used for inter-process communication.", warn:"Source of EternalBlue (WannaCry) — disable SMBv1 everywhere, restrict at the firewall."},
+  {name:"SNMP", port:"161 / 162", desc:"Lets administrators monitor and manage network devices like switches, routers, and printers.", warn:"v1/v2c send community strings in cleartext; prefer SNMPv3 with authentication & encryption."},
+  {name:"LDAP / LDAPS", port:"389 / 636", desc:"Queries and authenticates against directory services such as Active Directory.", warn:"Unencrypted LDAP binds expose domain credentials to anyone sniffing the segment."},
+  {name:"NTP", port:"123", desc:"Keeps system clocks synchronized — critical for log correlation, Kerberos auth, and certificate validation.", warn:"Misconfigured NTP servers are a popular amplification vector for DDoS."},
+  {name:"VPN Protocols", port:"1723 / 500 / 4500", desc:"Encrypted tunnels (PPTP, IPSec/IKE) that extend a private network across the public internet.", warn:"PPTP is cryptographically broken — use IPSec/IKEv2 or WireGuard instead."},
+];
+
+const protoGrid = document.getElementById('protoGrid');
+protoGrid.innerHTML = protoCards.map(c => `
+  <div class="proto-card">
+    <div class="top"><h3>${c.name}</h3><span class="portno">:${c.port}</span></div>
+    <p>${c.desc}</p>
+    <div class="warn"><span>⚠️</span><span>${c.warn}</span></div>
+  </div>
+`).join('');
+
+/* ============ ATTACKS ============ */
+const attacks = [
+  {tag:"LAYER 2", name:"ARP Spoofing", desc:"Attacker sends forged ARP replies to associate their MAC with a victim's IP, redirecting traffic for interception.", target:"Local network segments / public Wi-Fi"},
+  {tag:"LAYER 3-4", name:"SYN Flood (DoS)", desc:"Floods a target with TCP SYN packets without completing the handshake, exhausting connection tables.", target:"Web servers, load balancers"},
+  {tag:"RECON", name:"Port Scanning", desc:"Systematically probes a range of ports to map open services and fingerprint software versions before an attack.", target:"Any internet-facing host"},
+  {tag:"APPLICATION", name:"Man-in-the-Middle", desc:"Attacker secretly relays and possibly alters communication between two parties who believe they're talking directly.", target:"Unencrypted HTTP, weak Wi-Fi, rogue APs"},
+  {tag:"CREDENTIAL", name:"Brute Force / Credential Stuffing", desc:"Automated tools try huge lists of passwords or leaked credential pairs against login services like SSH or RDP.", target:"SSH (22), RDP (3389), web logins"},
+  {tag:"DNS", name:"DNS Cache Poisoning", desc:"Injects forged DNS records into a resolver's cache to redirect victims toward malicious servers.", target:"Open or poorly secured DNS resolvers"},
+  {tag:"AMPLIFICATION", name:"DDoS Reflection/Amplification", desc:"Spoofs the victim's IP in small requests to services like NTP, DNS, or Memcached, which reply with much larger responses.", target:"NTP (123), DNS (53), Memcached (11211)"},
+  {tag:"LATERAL MOVEMENT", name:"Pass-the-Hash / SMB Exploitation", desc:"Reuses stolen password hashes or exploits SMB flaws to move between machines without ever knowing the plaintext password.", target:"SMB (445), WinRM (5985)"},
+];
+
+document.getElementById('attackGrid').innerHTML = attacks.map(a => `
+  <div class="attack-card">
+    <span class="tag">${a.tag}</span>
+    <h4>${a.name}</h4>
+    <p>${a.desc}</p>
+    <div class="target">🎯 ${a.target}</div>
+  </div>
+`).join('');
+
+/* ============ DEFENSE CHECKLIST ============ */
+const checks = [
+  "Disable Telnet, FTP, and SMBv1 — replace with SSH, SFTP, and SMBv3",
+  "Never expose RDP (3389) or VNC (5900) directly to the internet — tunnel through a VPN",
+  "Change default SNMP community strings; migrate to SNMPv3",
+  "Enforce HTTPS everywhere with HSTS; redirect all HTTP to HTTPS",
+  "Require key-based auth for SSH and disable password login where possible",
+  "Set authentication on every Redis, MongoDB, and Elasticsearch instance — never trust 'internal only'",
+  "Segment IoT and guest devices on a separate VLAN from core infrastructure",
+  "Run regular external port scans against your own perimeter (Nmap, Shodan) to catch drift",
+];
+
+document.getElementById('checklist').innerHTML = checks.map((c,i) => `
+  <div class="check-item" data-i="${i}">
+    <div class="box">✓</div>
+    <span>${c}</span>
+  </div>
+`).join('');
+
+document.querySelectorAll('.check-item').forEach(item => {
+  item.addEventListener('click', () => item.classList.toggle('done'));
+});
+
+/* ============ CHEAT GRID ============ */
+const cheatTop20 = [21,22,23,25,53,67,80,110,143,161,389,443,445,587,993,995,3306,3389,5432,8080];
+const cheatGrid = document.getElementById('cheatGrid');
+cheatGrid.innerHTML = cheatTop20.map(p => {
+  const entry = portData.find(x => x.port === p);
+  return `<div class="cheat-tile"><div class="p">${p}</div><div class="s">${entry ? entry.svc : ''}</div></div>`;
+}).join('');
+</script>
+</body>
+</html>
