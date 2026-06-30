@@ -2,9 +2,7 @@
 
 **An interactive, single-page reference for networking fundamentals and cybersecurity — built for students, instructors, and anyone studying for Network+, Security+, or a CTF.**
 
-🔗 **[Live demo](#)** *(enable GitHub Pages — instructions below — then paste the link here)*
 
-![theme](https://img.shields.io/badge/theme-dark%20%2F%20neon-7c3aed) ![status](https://img.shields.io/badge/status-active-00d9ff) ![license](https://img.shields.io/badge/license-MIT-00e5a0)
 
 ---
 
